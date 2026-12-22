@@ -2,26 +2,23 @@
 
 **Be ready, even when you cannot speak for yourself.**
 
-[Open EmergencyReady](https://michaeltesfu.github.io/emergencyready-staging/) · [Source code (implementation branch)](https://github.com/michaeltesfu/FHIRmike/tree/codex/emergencyready-implementation) · [Deployed site repository](https://github.com/michaeltesfu/emergencyready-staging)
+- **App:** [https://michaeltesfu.github.io/emergencyready-staging/](https://michaeltesfu.github.io/emergencyready-staging/)
+- **Repository:** [https://github.com/michaeltesfu/emergencyready-staging](https://github.com/michaeltesfu/emergencyready-staging)
 
 EmergencyReady is a patient-facing SMART on FHIR application that helps people prepare essential health information for an emergency, in advance. Patients connect to a health record, review an emergency summary and approve its contents. They can then create an encrypted SMART Health Link, carry it on a printable QR wallet card, and allow a healthcare professional to read the approved information without needing the patient's SMART login.
 
-> **Academic demonstration only.** Built for HL7 Break the Code, Fall 2026. Use synthetic patient data only. Do not use real clinical information, real passwords or real patient identifiers. This prototype is not a clinical decision-support system, a production emergency service or a substitute for direct clinical assessment.
+## Quick start
 
-## Quick start — reviewer walkthrough
-
-No installation or separate launcher configuration is required for the hosted demonstration.
-
-1. Open [EmergencyReady](https://michaeltesfu.github.io/emergencyready-staging/) in a modern browser. Use a normal browser window if you intend to test saved link management.
+1. Open [EmergencyReady](https://michaeltesfu.github.io/emergencyready-staging/). Use a regular browsing window to retain access to saved emergency card management across browser sessions.
 2. Click **Connect your health record**. Select a synthetic patient, for example **Alberto Atencio**, in the SMART Health IT sandbox. Use only the sandbox's demonstration login information, then approve the requested access.
 3. On returning to EmergencyReady, confirm that the correct patient's emergency report loads. Review the emergency overview and the expanded clinical sections. An empty or unavailable section is not proof that the patient has no relevant history.
-4. Optionally add a fictional emergency contact or a brief patient-provided clarification. Review sharing choices (immunizations and an eligible medical record number), then explicitly approve the report.
+4. Optionally add a fictional emergency contact or a brief patient-provided clarification. Choose whether to include immunization records, then review and approve the report.
 5. Create and confirm a separate management passphrase of at least 12 characters. Keep it private and retain it if you wish to manage this card later. Select an access duration, initially **24 hours**, and click **Create share link**.
 6. Open the recipient link in a separate browser or scan the QR code with a phone. Confirm that the read-only report opens without the patient's SMART login. Explore **Emergency Summary** and **Detailed Report** PDF options.
 7. Use the wallet-card controls to print a card or download its image. The card contains the patient's name, date of birth, QR code and configured expiry. Keep it private.
-8. To test management, sign out and reconnect as the same synthetic patient in the same normal browser. Expand **Manage previous emergency cards**, enter the original management passphrase and select **View saved cards**. Choose **Disable this share link** and confirm. Reopen the original link in a fresh recipient browser window to verify that it is no longer accessible.
+8. To test management, sign out and reconnect as the same synthetic patient in the same regular browser on the same device. Expand **Manage previous emergency cards**, enter the original management passphrase and select **View saved cards**. Choose **Disable this share link** and confirm. Reopen the original link in a fresh recipient browser window to verify that it is no longer accessible.
 
-The expected outcome is a patient-approved emergency report that remains accessible independently of the patient's current browser session until the link becomes unavailable or is successfully revoked. The configured expiration time does not guarantee continuous hosting availability.
+The expected outcome is a patient-approved emergency report that remains accessible independently of the patient's current browser session until the link becomes unavailable or is successfully revoked.
 
 ---
 
@@ -194,11 +191,11 @@ sequenceDiagram
 
 EmergencyReady is designed to communicate what is documented, rather than infer what is not documented.
 
-- **Missing data:** Loading, empty search results, unavailable resources, malformed responses and partial retrieval are treated differently. A valid search Bundle with `total: 0` and no `entry` is accepted as empty. An empty allergy result never means no known allergies.
+- **Missing information:** EmergencyReady distinguishes between missing records, failed requests and incomplete data retrieval. Loading, empty searches, unavailable resources and malformed responses are handled separately. A valid FHIR search Bundle with `total: 0` and no `entry` is accepted as an empty result, not a technical error. For example, if no allergy records are returned, the app does not assume that the patient has no known allergies. Patients can flag undocumented allergies through the patient-provided information section without modifying their original health record.
 - **Condition status:** Recorded active, recurrence and relapse codes are distinguished from inactive, remission and resolved statuses. Missing, ambiguous, conflicting or unrecognized statuses remain uncertain rather than being assumed active.
 - **Medication information:** Prescriptions are distinguished from patient-reported use. Stopped orders and missing dose or frequency details are identified; a prescription alone is not proof of adherence.
 - **Clinical organization:** Significant encounters and procedures are selected using documented indicators and references. Investigation groups use recorded clinical information and dates. Routine history may be omitted, and vital signs are intentionally excluded.
-- **Source and additions:** Patient-provided contact information and a short clarification are separately attributed. The prominent clarification is not clinician-verified and does not alter the original health record. Unshared additions remain in the current page session; an approved addition is part of the shared snapshot. Both PDF formats preserve this attribution.
+- **Source and additions:** Patient-provided contact information and a short clarification are separately attributed. Through **Important information for your emergency care team**, patients can flag undocumented allergies, recent medication changes, new diagnoses, procedures or medical implants. Important clarifications are displayed prominently in the emergency overview and both PDF formats, labelled as patient-reported and not clinician-verified. These additions do not alter the original health record. Unshared additions remain in the current page session; approved additions form part of the shared snapshot and remain available through that share link after sign-out.
 - **Review:** The preview and shared document use the same policy-filtered content. Changes to included information or sharing choices invalidate the prior approval.
 
 The approved document uses a FHIR R4 document Bundle with a Composition first and implements IPS-oriented structure and section coding. A previous synthetic fixture passed the HL7 FHIR Validator for the IPS 2.0.1 profile with zero fatal errors and zero errors. That historical result does not establish formal conformance for every generated document or PDF. Clinical completeness, accuracy for real patients and effects on clinical outcomes have not been established.
@@ -207,7 +204,12 @@ The approved document uses a FHIR R4 document Bundle with a Composition first an
 
 ### Privacy and data minimization
 
-Patient name, date of birth and available gender are retained in the reviewed report. Addresses and identifiers are excluded by default. An eligible MRN requires explicit opt-in and a clearly documented identifier type and issuing source. Immunizations can be excluded.
+EmergencyReady uses synthetic patient records from the SMART Health IT sandbox. Do not use real patient information or real login credentials. Read-only access is an intentional design decision that protects the integrity of the source record and keeps patient-provided additions distinct from clinician-documented information.
+
+Patient name, date of birth and available gender are retained in the reviewed report. Addresses and other identifiers are excluded by default.
+
+- **Medical record numbers (MRNs)** are excluded by default. The option to include an MRN is available only when the source record contains an eligible MRN with a clearly identified issuing source. When an eligible MRN is available, explicit patient opt-in is required.
+- **Immunizations** can be included or excluded independently of MRN sharing. Their relevance to an emergency depends on the clinical situation. This option demonstrates patient control over sharing while preserving the core emergency overview.
 
 The application applies resource-specific field selection, reports omissions and checks retained references. Sensitive or unknown security labels, unresolved essential dependencies, modifier extensions and unsupported diagnostic attachments are handled conservatively. Optional unresolved references and omitted material are disclosed. Eligibility filtering for emergency contacts is based on recorded relationships or patient confirmation.
 
@@ -231,10 +233,10 @@ The application applies resource-specific field selection, reports omissions and
 | Snapshot, not a live record | The card does not automatically reflect subsequent changes to the EHR; review and create a replacement when information changes |
 | Bearer access | A lost or copied card can expose its approved content until access becomes unavailable or revocation succeeds |
 | Saved copies | Revocation cannot erase a report that a recipient already downloaded, printed, photographed or otherwise copied |
-| Browser compatibility | Safari on iPhone did not download PDFs in the tested session; opening the shared report and downloading PDFs through Chrome on the same phone worked |
+| Read-only access and session-based additions | Read-only access is an intentional design decision; losing unshared patient additions after sign-out is a limitation of the current implementation. Previously approved additions remain part of the shared report. |
 | Clinical limitations | Selected data may be incomplete, unavailable or outdated; the application does not diagnose, determine emergency risk or recommend treatment |
 
-Persistent revocation has been manually tested locally after sign-out and reconnecting. It does not recover older links whose management credentials were lost before the feature was implemented. This prototype has not undergone an independent production security audit.
+Persistent revocation has been manually tested locally after sign-out and reconnecting. It does not recover older links whose management credentials were lost before the feature was implemented.
 
 ## Requirement 6 — Patient-facing Kill the Clipboard feature
 
@@ -242,7 +244,7 @@ EmergencyReady supports the objectives of the Kill the Clipboard initiative by e
 
 The patient creates a SMART Health Link and QR code after review and approval. A wallet card can be printed or downloaded as an image. The recipient viewer offers a condensed **Emergency Summary** or a **Detailed Report** containing additional source documentation and exact recorded investigation values where available. Both outputs are printable or saveable as PDF through the browser.
 
-This supports human-readable information sharing and may reduce repeated data entry. The application does not automatically import the report into a receiving EHR or EMR, create structured entries there, or guarantee that a recipient's workflow supports SMART Health Links. No official CMS affiliation or measured reduction in paperwork or clinical outcomes is claimed.
+This supports human-readable information sharing and may reduce repeated data entry. Currently, the application does not automatically import the report into a receiving EHR or EMR, create structured entries there, or guarantee that a recipient's workflow supports SMART Health Links.
 
 ### Sequence diagram 2 — Approval, sharing, recipient access and revocation
 
@@ -312,10 +314,8 @@ Coverage includes FHIR pagination and empty/malformed searches, patient-specific
 | --- | --- |
 | Local browser | Synthetic patient launch and FHIR retrieval; approved report and recipient workflow; PDF export; new persistent management tested by signing out, reconnecting, unlocking and revoking a saved link |
 | Deployed staging | Earlier synthetic SMART launch, recipient QR access on a phone, PDF exports and session-based revocation were reported successful |
-| Latest staging release | The developer reported successful manual verification of the latest features, including QR scanning, wallet-card creation, selectable duration and persistent revocation. On iPhone, opening the QR-linked report and downloading PDFs worked in Chrome; PDF downloading did not work in the reported Safari session. Broader browser and device coverage remains untested. |
+| Latest staging release | The developer reported successful manual verification of the latest features, including QR scanning, wallet-card creation, selectable duration and persistent revocation. On iPhone, opening the QR-linked report and downloading PDFs worked in Chrome and other browsers (Opera and Brave). |
 | Long-term hosting | Configured long-duration choices implemented. Full 90-day availability and automatic expiration are not established |
-
-The automated tests are not a substitute for a live SMART network trace, physical wallet-card scan, hosting retention test, independent security audit or conformance validation of each generated report.
 
 ## Local development
 
@@ -325,7 +325,7 @@ No build step or application backend is required. From the repository root:
 python3 -m http.server 8000
 ```
 
-Open [http://localhost:8000/](http://localhost:8000/) and follow the reviewer instructions. The sandbox must accept the exact callback URI. Use the hosted HTTPS site for cross-device QR testing; a link to one computer's localhost does not normally resolve correctly on a phone.
+Open [http://localhost:8000/](http://localhost:8000/) and follow the Quick start instructions. The sandbox must accept the exact callback URI. Use the hosted HTTPS site for cross-device QR testing; a link to one computer's localhost does not normally resolve correctly on a phone.
 
 Dependencies are versioned in the application: `fhirclient` 3.0.1, `jose` 4.15.5 and QRCodeJS 1.0.0. The browser must support Web Crypto and local storage for persistent management.
 
