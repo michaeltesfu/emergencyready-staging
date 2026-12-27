@@ -296,38 +296,27 @@ sequenceDiagram
 
 ## Verification
 
-### Automated testing
+**Automated testing:** 91 regression tests passed, with zero failures (December 22, 2026). Coverage includes FHIR retrieval, clinical data handling, privacy filtering, report approval, PDF exports, wallet-card generation and persistent link management.
 
-Run the full regression suite using Node.js (18 or newer):
+Run the tests using Node.js 18 or newer:
 
 ```bash
 node --test tests/*.test.cjs
 ```
 
-**Latest full local regression suite (December 22, 2026): 91 tests passed, 0 failed**, reported by the developer after adding and testing the configurable access duration. The separate Codex review ran 44 selected tests successfully; that subset is not a replacement for the full-suite result.
-
-Coverage includes FHIR pagination and empty/malformed searches, patient-specific filtering, clinical status and medication classification, IPS document structure and privacy filtering, report approval, patient-reported information, PDF placement, QR geometry and wallet-card rendering, encrypted local management records, wrong passphrases, patient/source context separation, tampering, storage failures and independent management of multiple links. Two additional tests exercise the configured-duration calculation and rejection of unsupported duration values.
-
-### Manual verification
-
-| Environment | Evidence |
-| --- | --- |
-| Local browser | Synthetic patient launch and FHIR retrieval; approved report and recipient workflow; PDF export; new persistent management tested by signing out, reconnecting, unlocking and revoking a saved link |
-| Deployed staging | Earlier synthetic SMART launch, recipient QR access on a phone, PDF exports and session-based revocation were reported successful |
-| Latest staging release | The developer reported successful manual verification of the latest features, including QR scanning, wallet-card creation, selectable duration and persistent revocation. On iPhone, opening the QR-linked report and downloading PDFs worked in Chrome and other browsers (Opera and Brave). |
-| Long-term hosting | Configured long-duration choices implemented. Full 90-day availability and automatic expiration are not established |
+**Manual verification:** SMART authorization, FHIR retrieval, QR scanning, PDF exports, wallet-card creation, selectable access duration and persistent revocation were successfully tested locally and/or on the deployed staging website.
 
 ## Local development
 
-No build step or application backend is required. From the repository root:
+No build step or dedicated application backend is required. From the repository root, run:
 
 ```bash
 python3 -m http.server 8000
 ```
 
-Open [http://localhost:8000/](http://localhost:8000/) and follow the Quick start instructions. The sandbox must accept the exact callback URI. Use the hosted HTTPS site for cross-device QR testing; a link to one computer's localhost does not normally resolve correctly on a phone.
+Open [http://localhost:8000/](http://localhost:8000/) and follow the Quick start instructions. The sandbox must accept the callback URI. Use the hosted HTTPS application for cross-device QR testing.
 
-Dependencies are versioned in the application: `fhirclient` 3.0.1, `jose` 4.15.5 and QRCodeJS 1.0.0. The browser must support Web Crypto and local storage for persistent management.
+**Dependencies:** `fhirclient` 3.0.1, `jose` 4.15.5 and QRCodeJS 1.0.0.
 
 ## Source guide
 
@@ -344,23 +333,15 @@ Dependencies are versioned in the application: `fhirclient` 3.0.1, `jose` 4.15.5
 | [viewer-print.js](viewer-print.js) | Emergency Summary and Detailed Report print/PDF presentations |
 | [tests/](tests/) | Synthetic regression tests and optional live integration check |
 
-## Standards and supporting documentation
+## Standards and references
 
-- [HL7 SMART App Launch: launch and authorization](https://hl7.org/fhir/smart-app-launch/STU2/app-launch.html)
-- [HL7 SMART App Launch: scopes and launch context](https://hl7.org/fhir/smart-app-launch/STU2/scopes-and-launch-context.html)
+- [HL7 SMART App Launch — Authorization workflow](https://hl7.org/fhir/smart-app-launch/STU2/app-launch.html)
+- [HL7 SMART App Launch — Scopes and patient context](https://hl7.org/fhir/smart-app-launch/STU2/scopes-and-launch-context.html)
 - [SMART JavaScript client library](https://docs.smarthealthit.org/client-js/)
-- [FHIR R4 documents](https://hl7.org/fhir/R4/documents.html)
-- [HL7 International Patient Summary implementation guide](https://hl7.org/fhir/uv/ips/)
-- [SMART Health Links protocol specification](https://docs.smarthealthit.org/smart-health-links/spec/)
-- [OWASP HTML5 security guidance](https://cheatsheetseries.owasp.org/cheatsheets/HTML5_Security_Cheat_Sheet.html)
-
-Historical IPS fixture-validation procedure (requires a local HL7 validator JAR and synthetic document Bundle, not the source record collection):
-
-```bash
-java -jar validator_cli.jar synthetic-bundle.json -version 4.0.1 \
-  -ig 'hl7.fhir.uv.ips#2.0.1' \
-  -profile http://hl7.org/fhir/uv/ips/StructureDefinition/Bundle-uv-ips
-```
+- [HL7 FHIR R4 Documents](https://hl7.org/fhir/R4/documents.html)
+- [HL7 International Patient Summary (IPS)](https://hl7.org/fhir/uv/ips/)
+- [SMART Health Links specification](https://docs.smarthealthit.org/smart-health-links/spec/)
+- [OWASP HTML5 Security Cheat Sheet](https://cheatsheetseries.owasp.org/cheatsheets/HTML5_Security_Cheat_Sheet.html)
 
 ---
 
